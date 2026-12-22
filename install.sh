@@ -46,7 +46,8 @@ while [[ $# -gt 0 ]]; do
 done
 INTERACTIVE=no; [[ -t 0 ]] && INTERACTIVE=yes
 
-echo "${B}no-vpn-no-claude installer${N}"
+VERSION=$(sed -n 's/.*currentVersion = "\(.*\)"/\1/p' Sources/Updates.swift)
+echo "${B}no-vpn-no-claude $VERSION installer${N}"
 
 step "Checking requirements"
 [[ $EUID -eq 0 && -n "${SUDO_USER:-}" && "$SUDO_USER" != root ]] || die "run as a regular admin user via sudo ./install.sh"

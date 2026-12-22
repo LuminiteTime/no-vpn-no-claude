@@ -13,7 +13,17 @@ sudo ./install.sh --countries LV,DE --hook         # unattended
 sudo ./uninstall.sh                                # removes everything, hook included
 ```
 
-Rerun `install.sh` to update or change countries. Open a new terminal after installing the hook.
+Rerun `install.sh` to change countries. Open a new terminal after installing the hook.
+
+## Update
+
+```bash
+git pull && sudo ./install.sh
+```
+
+Once a day the menu bar item asks GitHub for the [latest release](https://github.com/LuminiteTime/no-vpn-no-claude/releases). When it is newer than yours, `↑` appears next to the icon and the menu links to the release notes. Nothing is downloaded or installed by itself.
+
+Installs from before 1.0.1 have no such check. Update them once by hand.
 
 ## Menu bar
 
@@ -25,6 +35,7 @@ Rerun `install.sh` to update or change countries. Open a new terminal after inst
 | orange triangle | firewall problem, see the log |
 | gray question mark | daemon not answering, last rules still apply |
 | `⚠︎` next to it | system proxy or iCloud Private Relay active, those bypass the guard |
+| `↑` next to it | a new release is out |
 
 ## Claude Code
 
@@ -74,3 +85,9 @@ Not covered are browser VPN extensions, proxies, Tor and Claude through AWS Bedr
 | `/var/log/novpn-no-claude.log` | state changes |
 
 Development is plain Swift without dependencies. `./build.sh` builds and runs the tests.
+
+To release, set `currentVersion` in `Sources/Updates.swift`, commit, then push an annotated tag. Its message becomes the release notes, and CI publishes the release once the tests pass.
+
+```bash
+git tag -a v1.2.3 -m "What changed" && git push origin main v1.2.3
+```

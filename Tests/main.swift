@@ -116,6 +116,13 @@ let verifiedWithRoutes = Verification(network: vpnWithRoutes, country: "LV", at:
 check(Policy.mustRevoke(allowed, current: vpnOtherServer, lastVerified: verifiedWithRoutes), "server switch in same utun revokes")
 check(!Policy.decide(geo: .unavailable, network: vpnOtherServer, lastVerified: verifiedWithRoutes, allowed: allowedSet, now: now).isAllowed, "server switch + geo failure: blocked")
 
+// MARK: updates
+func newer(_ page: String, than current: String) -> String? { Updates.newerVersion(at: URL(string: "https://github.com/o/r/releases/\(page)")!, than: current) }
+check(newer("tag/v1.0.2", than: "1.0.1") == "1.0.2", "newer release reported")
+check(newer("tag/v1.0.10", than: "1.0.9") == "1.0.10", "versions compare as numbers, not text")
+check(newer("tag/v1.0.1", than: "1.0.1") == nil && newer("tag/v1.0.9", than: "1.1.0") == nil, "same or older release ignored")
+check(newer("", than: "1.0.1") == nil && newer("tag/v2.0.0-beta", than: "1.0.1") == nil && newer("tag/v2.x.0", than: "1.0.1") == nil, "no release or odd tag ignored")
+
 // MARK: bypass warnings
 let noProxy = "<dictionary> {\n  HTTPEnable : 0\n  HTTPSEnable : 0\n  SOCKSEnable : 0\n}"
 check(Policy.bypassWarning(proxySettings: noProxy, relayConnections: "") == nil, "no proxy, no relay: no warning")

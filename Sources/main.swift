@@ -19,6 +19,8 @@ case "check":
     exit(report.ok ? 0 : 1)
 case "status":
     print(StatusView(Status.read(), now: Date()).lines.joined(separator: "\n"))
+case "version":
+    print(Updates.currentVersion)
 case "countries":
     let list = Policy.parseCountries(arguments.dropFirst().joined(separator: ","))
     guard list.unknown.isEmpty else { fail("unknown country code \(list.unknown.joined(separator: ", ")), use ISO codes like LV or DE") }
@@ -33,7 +35,7 @@ case "flush":
     guard getuid() == 0 else { fail("flush must run as root") }
     Firewall.flush()
 default:
-    printErr("usage: novpn daemon <countries> | tray | check | status | countries <list> | hook add|remove <rc> | flush")
+    printErr("usage: novpn daemon <countries> | tray | check | status | version | countries <list> | hook add|remove <rc> | flush")
     exit(2)
 }
 

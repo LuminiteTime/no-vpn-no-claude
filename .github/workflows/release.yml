@@ -1,0 +1,25 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      # checkout replaces an annotated tag with a plain one, which would lose the release notes
+      - run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+      - run: ./build.sh
+      - name: Tag matches the built version
+        run: test "$GITHUB_REF_NAME" = "v$(build/novpn version)"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            git tag -l --format='%(contents)' "$GITHUB_REF_NAME"
+            printf '\n## Update\n\n```bash\ngit pull && sudo ./install.sh\n```\n'
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
