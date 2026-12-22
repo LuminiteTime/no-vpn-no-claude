@@ -108,6 +108,8 @@ check(routes == ["0/1 utun4 utun4", "85.159.228.60/32 192.168.1.1 en0", "default
 let switchedServer = netstatOutput.replacingOccurrences(of: "85.159.228.60", with: "203.0.113.7")
 check(Policy.parseStaticRoutes(switchedServer) != routes, "endpoint change alters route identity")
 check(Policy.parseStaticRoutes(netstatOutput.replacingOccurrences(of: "1152", with: "900")) == routes, "ARP expiry ticking does not alter identity")
+let virtualBridgeUp = netstatOutput + "default            link#29            UCSIg           bridge101      !\ndefault            link#28            UCSIg             vmenet1      !\n"
+check(Policy.parseStaticRoutes(virtualBridgeUp) == routes, "container or VM bridge coming up does not alter identity")
 let vpnWithRoutes = NetworkSnapshot(interface: "utun4", addresses: vpn.addresses, routes: routes)
 let vpnOtherServer = NetworkSnapshot(interface: "utun4", addresses: vpn.addresses, routes: Policy.parseStaticRoutes(switchedServer))
 let verifiedWithRoutes = Verification(network: vpnWithRoutes, country: "LV", at: now)

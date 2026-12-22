@@ -112,12 +112,18 @@ enum Policy {
 
     /// `netstat -rn` → static routes as "dest gateway netif". The VPN endpoint's host route lives here,
     /// so a server switch inside the same `utun` still changes the network identity.
+    /// Virtual bridges are left out: containers and VMs raise and drop them while the VPN stays the same.
     static func parseStaticRoutes(_ netstatOutput: String) -> [String] {
         netstatOutput.split(separator: "\n").compactMap { line in
             let columns = line.split(whereSeparator: { $0 == " " || $0 == "\t" })
-            guard columns.count >= 4, columns[2].contains("S"), columns[2].first == "U" else { return nil }
+            guard columns.count >= 4, columns[2].contains("S"), columns[2].first == "U",
+                  !isVirtualBridge(columns[3]) else { return nil }
             return "\(columns[0]) \(columns[1]) \(columns[3])"
         }.sorted()
+    }
+
+    private static func isVirtualBridge(_ interface: Substring) -> Bool {
+        interface.hasPrefix("bridge") || interface.hasPrefix("vmenet")
     }
 
     /// Paths that leave the Mac through someone else's exit, invisible to an IP-based block.
