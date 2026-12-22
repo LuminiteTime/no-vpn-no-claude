@@ -17,13 +17,13 @@ Rerun `install.sh` to change countries. Open a new terminal after installing the
 
 ## Update
 
+Once a day the menu bar item asks GitHub for the [latest release](https://github.com/LuminiteTime/no-vpn-no-claude/releases). When it is newer than yours, `↑` appears next to the icon. Pick **Update to …** in the menu and enter your Mac password in the Terminal window that opens. Countries and the hook stay as they are. Nothing is installed until you do.
+
+The button works from 1.0.2 on. Update older installs once from your clone:
+
 ```bash
 git pull && sudo ./install.sh
 ```
-
-Once a day the menu bar item asks GitHub for the [latest release](https://github.com/LuminiteTime/no-vpn-no-claude/releases). When it is newer than yours, `↑` appears next to the icon and the menu links to the release notes. Nothing is downloaded or installed by itself.
-
-Installs from before 1.0.1 have no such check. Update them once by hand.
 
 ## Menu bar
 

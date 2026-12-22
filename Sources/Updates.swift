@@ -1,9 +1,11 @@
 import Foundation
 
-/// Tells the tray when a newer release is out. Never downloads or installs anything.
+/// Tells the tray when a newer release is out, and where the script that installs it is.
 enum Updates {
-    static let currentVersion = "1.0.1"
+    static let currentVersion = "1.0.2"
     static let latestRelease = URL(string: "https://github.com/LuminiteTime/no-vpn-no-claude/releases/latest")!
+    /// Root-owned, put there by the installer. Terminal runs it, so the update outlives the tray it restarts.
+    static let updater = URL(fileURLWithPath: "/Library/Application Support/NoVpnNoClaude/update.command")
 
     /// `page` is where GitHub redirects `latestRelease`: `…/releases/tag/v1.2.3`, or `…/releases` when there is none.
     static func newerVersion(at page: URL, than current: String = currentVersion) -> String? {

@@ -1,7 +1,8 @@
 #!/bin/bash
-# Usage: sudo ./install.sh [--countries LV,DE] [--hook | --no-hook]
+# Usage: sudo ./install.sh [--countries LV,DE] [--hook | --no-hook] [--update]
 # Builds, tests and installs the root daemon (starts at boot), the menu-bar tray (starts at login)
 # and, optionally, the Claude Code launch check for the invoking user's shell.
+# --update asks nothing and keeps the current countries and launch check.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -34,17 +35,18 @@ restart_job() {  # domain label plist
     launchctl bootstrap "$1" "$3"
 }
 
-COUNTRIES_ARG="" HOOK_ARG=""
+COUNTRIES_ARG="" HOOK_ARG="" INTERACTIVE=no
+[[ -t 0 ]] && INTERACTIVE=yes
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --countries) COUNTRIES_ARG="${2:-}"; shift 2 ;;
         --hook) HOOK_ARG=yes; shift ;;
         --no-hook) HOOK_ARG=no; shift ;;
-        -h|--help) sed -n 2,4p "$0"; exit 0 ;;
+        --update) INTERACTIVE=no; shift ;;
+        -h|--help) sed -n 2,5p "$0"; exit 0 ;;
         *) die "unknown option $1 (see --help)" ;;
     esac
 done
-INTERACTIVE=no; [[ -t 0 ]] && INTERACTIVE=yes
 
 VERSION=$(sed -n 's/.*currentVersion = "\(.*\)"/\1/p' Sources/Updates.swift)
 echo "${B}no-vpn-no-claude $VERSION installer${N}"
@@ -103,6 +105,8 @@ elif [[ -z "$HOOK" ]]; then
         echo "  The check is local and sends nothing to the network."
         reply=$(ask "Add it to $RC_SHORT? [Y/n]")
         [[ "$reply" =~ ^[Nn] ]] && HOOK=no || HOOK=yes
+    elif grep -qsF "# >>> no-vpn-no-claude >>>" "$RC"; then
+        HOOK=yes
     else
         HOOK=no
     fi
@@ -111,6 +115,7 @@ fi
 step "Installing"
 install -d -o root -g wheel -m 755 "$DIR"
 install -o root -g wheel -m 755 build/novpn "$BIN"
+install -o root -g wheel -m 755 update.command "$DIR/update.command"
 cat > "$WRAPPER" <<EOF
 # Installed by no-vpn-no-claude. Claude Code starts only after the VPN guard approves the current network.
 # TZ is the VPN exit country's zone, so every timestamp Claude Code sends matches the exit IP.

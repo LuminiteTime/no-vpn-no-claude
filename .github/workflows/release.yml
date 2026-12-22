@@ -20,6 +20,6 @@ jobs:
         run: |
           {
             git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/^-----BEGIN .* SIGNATURE-----$/,$d'
-            printf '\n## Update\n\n```bash\ngit pull && sudo ./install.sh\n```\n'
+            printf '\n## Update\n\nPick **Update to …** in the menu bar (from 1.0.2 on), or run this in your clone:\n\n```bash\ngit pull && sudo ./install.sh\n```\n'
           } > notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

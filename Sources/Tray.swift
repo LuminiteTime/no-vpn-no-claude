@@ -48,12 +48,12 @@ final class Tray: NSObject {
         view.lines.forEach { menu.addItem(withTitle: $0, action: nil, keyEquivalent: "") }
         if let update {
             menu.addItem(.separator())
-            menu.addItem(withTitle: "Update to \(update)…", action: #selector(openReleasePage), keyEquivalent: "").target = self
+            menu.addItem(withTitle: "Update to \(update)…", action: #selector(runUpdater), keyEquivalent: "").target = self
         }
         return menu
     }
 
-    @objc private func openReleasePage() {
-        NSWorkspace.shared.open(Updates.latestRelease)
+    @objc private func runUpdater() {
+        NSWorkspace.shared.open(Updates.updater)
     }
 }
